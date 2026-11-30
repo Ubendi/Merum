@@ -1,26 +1,16 @@
-using AutoMapper;
 using Merum_BE.BL;
+using Merum_BE.Data.Mapping;
 using Merum_BE.Data.Models;
 using Merum_BE.DTO;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Merum_BE.Tests;
 
 public sealed class BasicBehaviorTests
 {
     [Fact]
-    public void MappingProfile_IsValid()
+    public void ManualMapper_MapsLocationEntityToLocationDto()
     {
-        var configuration = new MapperConfiguration(options => options.AddProfile<Merum_BE.Data.MappingProfile>(), NullLoggerFactory.Instance);
-
-        Assert.NotNull(configuration.CreateMapper());
-    }
-
-    [Fact]
-    public void MappingProfile_MapsLocationEntityToLocationDto()
-    {
-        var mapper = CreateMapper();
         var entity = new LocationEntity
         {
             Id = 7,
@@ -29,7 +19,7 @@ public sealed class BasicBehaviorTests
             City = "Eger"
         };
 
-        var result = mapper.Map<BaseLocationDTO>(entity);
+        var result = MerumMapper.ToDto(entity);
 
         Assert.Equal(entity.Id, result.Id);
         Assert.Equal(entity.Title, result.Title);
@@ -38,9 +28,8 @@ public sealed class BasicBehaviorTests
     }
 
     [Fact]
-    public void MappingProfile_MapsWineEntityAndNestedLocation()
+    public void ManualMapper_MapsWineEntityAndNestedLocation()
     {
-        var mapper = CreateMapper();
         var entity = new WineEntity
         {
             Id = 12,
@@ -59,7 +48,7 @@ public sealed class BasicBehaviorTests
             }
         };
 
-        var result = mapper.Map<WineDTO>(entity);
+        var result = MerumMapper.ToDto(entity);
 
         Assert.Equal(entity.Id, result.Id);
         Assert.Equal(entity.Name, result.Name);
@@ -101,11 +90,5 @@ public sealed class BasicBehaviorTests
                 Directory.Delete(expectedDirectory, recursive: true);
             }
         }
-    }
-
-    private static IMapper CreateMapper()
-    {
-        var configuration = new MapperConfiguration(options => options.AddProfile<Merum_BE.Data.MappingProfile>(), NullLoggerFactory.Instance);
-        return configuration.CreateMapper();
     }
 }

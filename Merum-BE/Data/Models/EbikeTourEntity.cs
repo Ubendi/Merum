@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using Merum_BE.Data.Context;
+﻿using Merum_BE.Data.Context;
+using Merum_BE.Data.Mapping;
 using Merum_BE.DTO;
 using System.ComponentModel.DataAnnotations;
 
@@ -27,24 +27,19 @@ namespace Merum_BE.Data.Models
     {
         List<BaseEbikeTourDTO> GetAllEbikeTours();
         BaseEbikeTourDTO GetEbikeTourById(int id);
-        //Task<EbikeTourDTO> AddEbikeTourAsync(EbikeTourDTO.AddEbikeTourDTO addEbikeTourDTO);
-        //Task<bool> DeleteEbikeTourByIdAsync(int id);
-        //Task<EbikeTourDTO> UpdateEbikeTourAsync(EbikeTourDTO.UpdateEbikeTourDTO updateEbikeTourDTO);
     }
 
     public class EbikeTourRepository : IEbikeTourRepository
     {
         private readonly MerumDbContext _dbContext;
-        private readonly IMapper _mapper;
-        public EbikeTourRepository(MerumDbContext dbContext, IMapper mapper)
+        public EbikeTourRepository(MerumDbContext dbContext)
         {
             _dbContext = dbContext;
-            _mapper = mapper;
         }
         public List<BaseEbikeTourDTO> GetAllEbikeTours()
         {
             var ebikeTourEntities = _dbContext.Set<EbikeTourEntity>().ToList();
-            return _mapper.Map<List<EbikeTourEntity>, List<BaseEbikeTourDTO>>(ebikeTourEntities);
+            return MerumMapper.ToEbikeTourDtos(ebikeTourEntities);
         }
         public BaseEbikeTourDTO GetEbikeTourById(int id)
         {
@@ -53,8 +48,7 @@ namespace Merum_BE.Data.Models
             {
                 throw new KeyNotFoundException($"Ebike tour with ID {id} not found.");
             }
-            return _mapper.Map<EbikeTourEntity, BaseEbikeTourDTO>(ebikeTourEntity);
+            return MerumMapper.ToDto(ebikeTourEntity);
         }
-        // Implement Add, Delete, Update methods as needed
     }
 }

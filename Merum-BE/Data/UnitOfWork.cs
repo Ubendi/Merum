@@ -1,6 +1,5 @@
 ﻿using Merum_BE.Data.Models;
 using Merum_BE.Data.Context;
-using AutoMapper;
 
 namespace Merum_BE.Data
 {
@@ -8,16 +7,14 @@ namespace Merum_BE.Data
     {
         private readonly MerumDbContext _dbContext;
         private readonly ILogger _logger;
-        private readonly IMapper _mapper;
 
         private WineRepository? _wineRepository;
         private LocationRepository? _locationRepository;
         private GrapeVarietyRepository? _grapeVarietyRepository;
         private EbikeTourRepository? _ebikeTourRepository;
 
-        public UnitOfWork (MerumDbContext dbContext, ILogger<UnitOfWork> logger, IMapper mapper)
+        public UnitOfWork (MerumDbContext dbContext, ILogger<UnitOfWork> logger)
         {
-            _mapper = mapper;
             _logger = logger;
             _dbContext = dbContext;
         }
@@ -25,7 +22,7 @@ namespace Merum_BE.Data
         {
             get
             {
-                _wineRepository ??= new WineRepository(_dbContext, _mapper);
+                _wineRepository ??= new WineRepository(_dbContext);
                 return _wineRepository;
             }
         }
@@ -34,7 +31,7 @@ namespace Merum_BE.Data
         {
             get
             {
-                _locationRepository ??= new LocationRepository(_dbContext, _mapper);
+                _locationRepository ??= new LocationRepository(_dbContext);
                 return _locationRepository;
             }
         }
@@ -43,7 +40,7 @@ namespace Merum_BE.Data
         {
             get
             {
-                _grapeVarietyRepository ??= new GrapeVarietyRepository(_dbContext, _mapper);
+                _grapeVarietyRepository ??= new GrapeVarietyRepository(_dbContext);
                 return _grapeVarietyRepository;
             }
         }
@@ -52,7 +49,7 @@ namespace Merum_BE.Data
         {
             get
             {
-                _ebikeTourRepository ??= new EbikeTourRepository(_dbContext, _mapper);
+                _ebikeTourRepository ??= new EbikeTourRepository(_dbContext);
                 return _ebikeTourRepository;
             }
         }

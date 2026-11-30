@@ -93,3 +93,49 @@ percent change = (after - baseline) / baseline * 100
 6. Record whether code complexity, number of mapping files, and maintenance points were reduced.
 
 No conclusion is being drawn from this baseline alone. A manual implementation should be accepted based on the complete functionality suite, maintainability, and package health, not only benchmark speed.
+
+## Manual Mapping Results
+
+Status: Manual mapping implementation captured
+
+Date: 2026-11-30
+
+All 4 mapping comparison tests passed. The full backend suite passed 8/8 tests.
+
+The original package warning advisories disappeared after removing the `AutoMapper 16.2.0` package reference.
+
+| Operation | Baseline median | Manual median | Change |
+|---|---:|---:|---:|
+| Wine entity to DTO, 10,000 items | 16.565 ms | 15.245 ms | -7.97% |
+| Location entity list to DTO, 10,000 items | 1.591 ms | 2.776 ms | +74.48% |
+| Update DTO in-place, 10,000 updates | 8.510 ms | 3.953 ms | -53.55% |
+
+Manual wine and location samples:
+
+- Wine read: 9.813, 8.343, 16.917, 18.000, 11.084, 19.785, 15.867, 15.245, 10.090 ms
+- Location list: 5.240, 3.465, 2.776, 2.636, 2.458, 4.829, 2.763, 4.841, 2.633 ms
+- Update in-place: 6.315, 4.941, 2.419, 4.348, 3.023, 4.572, 3.001, 3.340, 3.953 ms
+
+## Interpretation
+
+- Wine mapping was slightly faster with manual code: approximately 8% lower median.
+- In-place update mapping was substantially faster: approximately 54% lower median.
+- Location-list mapping was slower in this synthetic test: approximately 74% higher median.
+
+The location-list difference is small in absolute terms: 1.185 ms for 10,000 items. It may also be affected by LINQ execution and local machine noise. It should not be interpreted as a real application bottleneck without endpoint-level measurement.
+
+Overall, manual mapping did not reduce real functionality risk. The in-place update path became simpler and faster, wine mapping remained effectively neutral/slightly faster, and the location-list benchmark remained inexpensive.
+
+## Manual Mapping Changes
+
+- Added `Merum-BE/Data/Mapping/MerumMapper.cs`.
+- Replaced repository `IMapper` dependencies with explicit `MerumMapper` calls.
+- Removed `UnitOfWork`'s IMapper dependency and constructor parameter.
+- Removed AutoMapper service registration.
+- Removed the `AutoMapper 16.2.0` package reference.
+- Retired both duplicate mapping profile files.
+- Updated basic behavior tests and comparison tests to exercise manual mapping.
+
+## Remaining Consideration
+
+Manual mapping improves package health and update visibility. It adds explicit maintenance work whenever entity or DTO fields change. The synthetic benchmark should be repeated several times and, if needed, supplemented with HTTP/database endpoint measurements before deciding whether to deploy this experiment into the main branch.

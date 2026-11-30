@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using Merum_BE.Data.Context;
+﻿using Merum_BE.Data.Context;
+using Merum_BE.Data.Mapping;
 using Merum_BE.DTO;
 using System.ComponentModel.DataAnnotations;
 
@@ -19,34 +19,32 @@ namespace Merum_BE.Data.Models
         GrapeVarietyDTO GetGrapeVarietyById(int id);
     }
 
-    public class GrapeVarietyRepository(MerumDbContext dbContext, IMapper mapper) : IGrapeVarietyRepository
+    public class GrapeVarietyRepository(MerumDbContext dbContext) : IGrapeVarietyRepository
     {
         private readonly MerumDbContext _dbContext = dbContext;
-        private readonly IMapper _mapper = mapper;
 
-        public List<GrapeVarietyDTO> GetAllGrapeVarieties() 
-        { 
+        public List<GrapeVarietyDTO> GetAllGrapeVarieties()
+        {
             var grapeVarietyEntities = _dbContext.Set<GrapeVarietyEntity>().ToList();
-            return _mapper.Map<List<GrapeVarietyEntity>, List<GrapeVarietyDTO>>(grapeVarietyEntities);
+            return MerumMapper.ToGrapeVarietyDtos(grapeVarietyEntities);
         }
 
         public GrapeVarietyDTO GetGrapeVarietyById(int id)
         {
-            var grapeVarietyEntity = _dbContext.Set<GrapeVarietyEntity>()
-                .FirstOrDefault(gv => gv.Id == id);
+            var grapeVarietyEntity = _dbContext.Set<GrapeVarietyEntity>().FirstOrDefault(gv => gv.Id == id);
             return grapeVarietyEntity == null
                 ? throw new KeyNotFoundException($"GrapeVariety with ID {id} not found.")
-                : _mapper.Map<GrapeVarietyEntity, GrapeVarietyDTO>(grapeVarietyEntity);
+                : MerumMapper.ToDto(grapeVarietyEntity);
         }
+
         public List<GrapeVarietyDTO> GetGrapeVarietiesByIdList(int[] ids)
         {
-            List<GrapeVarietyDTO> grapeVarietyDTOs = new List<GrapeVarietyDTO>();
-            foreach (int id in ids) 
-            { 
-                var grapeVarietyDTO = this.GetGrapeVarietyById(id);
-                grapeVarietyDTOs.Add(grapeVarietyDTO);
+            var grapeVarietyDtos = new List<GrapeVarietyDTO>();
+            foreach (int id in ids)
+            {
+                grapeVarietyDtos.Add(GetGrapeVarietyById(id));
             }
-            return grapeVarietyDTOs;
+            return grapeVarietyDtos;
         }
     }
 }

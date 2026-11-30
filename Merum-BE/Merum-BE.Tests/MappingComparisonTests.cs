@@ -1,9 +1,7 @@
 using System.Diagnostics;
-using AutoMapper;
-using Merum_BE.Data;
+using Merum_BE.Data.Mapping;
 using Merum_BE.Data.Models;
 using Merum_BE.DTO;
-using Microsoft.Extensions.Logging.Abstractions;
 using Xunit.Abstractions;
 
 namespace Merum_BE.Tests;
@@ -18,12 +16,11 @@ public sealed class MappingComparisonTests
     }
 
     [Fact]
-    public void Baseline_Functionality_MapsWineAndNestedDtos()
+    public void ManualMapping_Functionality_MapsWineAndNestedDtos()
     {
-        var mapper = CreateMapper();
         var wine = CreateWine(42);
 
-        var result = mapper.Map<WineDTO>(wine);
+        var result = MerumMapper.ToDto(wine);
 
         Assert.Equal(wine.Id, result.Id);
         Assert.Equal(wine.Name, result.Name);
@@ -39,9 +36,8 @@ public sealed class MappingComparisonTests
     }
 
     [Fact]
-    public void Baseline_Functionality_MapsLocationAndGrapeVarietyCollections()
+    public void ManualMapping_Functionality_MapsLocationAndGrapeVarietyCollections()
     {
-        var mapper = CreateMapper();
         var locations = Enumerable.Range(1, 10).Select(i => new LocationEntity
         {
             Id = i,
@@ -57,8 +53,8 @@ public sealed class MappingComparisonTests
             Name = $"Grape {i}"
         }).ToList();
 
-        var locationResults = mapper.Map<List<BaseLocationDTO>>(locations);
-        var grapeResults = mapper.Map<List<GrapeVarietyDTO>>(grapeVarieties);
+        var locationResults = MerumMapper.ToLocationDtos(locations);
+        var grapeResults = MerumMapper.ToGrapeVarietyDtos(grapeVarieties);
 
         Assert.Equal(10, locationResults.Count);
         Assert.Equal(10, grapeResults.Count);
@@ -67,9 +63,8 @@ public sealed class MappingComparisonTests
     }
 
     [Fact]
-    public void Baseline_Functionality_AutoMapperAppliesUpdateDtoInPlace()
+    public void ManualMapping_Functionality_AppliesUpdateDtoInPlace()
     {
-        var mapper = CreateMapper();
         var wine = CreateWine(7);
         var update = new UpdateWineDTO
         {
@@ -84,7 +79,7 @@ public sealed class MappingComparisonTests
             ArchivedFlag = true
         };
 
-        mapper.Map(update, wine);
+        MerumMapper.ApplyUpdate(update, wine);
 
         Assert.Equal(update.Name, wine.Name);
         Assert.Equal(update.Year, wine.Year);
@@ -97,12 +92,11 @@ public sealed class MappingComparisonTests
     }
 
     [Fact]
-    public void Baseline_Performance_MapperOperations()
+    public void ManualMapping_Performance_MapperOperations()
     {
         const int itemCount = 10_000;
         const int sampleCount = 9;
 
-        var mapper = CreateMapper();
         var wines = Enumerable.Range(1, itemCount).Select(CreateWine).ToList();
         var locations = Enumerable.Range(1, itemCount).Select(i => new LocationEntity
         {
@@ -124,28 +118,29 @@ public sealed class MappingComparisonTests
             PicturePath = "/pics/updated.jpg"
         };
 
-        mapper.Map<WineDTO>(wines[0]);
-        mapper.Map<List<BaseLocationDTO>>(locations.Take(1));
-        mapper.Map(update, wines[0]);
+        // Warm-up
+        _ = MerumMapper.ToDto(wines[0]);
+        _ = MerumMapper.ToLocationDtos(locations.Take(1));
+        MerumMapper.ApplyUpdate(update, wines[0]);
 
         var wineReadSamples = Measure(sampleCount, () =>
         {
             foreach (var wine in wines)
             {
-                _ = mapper.Map<WineDTO>(wine);
+                _ = MerumMapper.ToDto(wine);
             }
         });
 
         var locationReadSamples = Measure(sampleCount, () =>
         {
-            _ = mapper.Map<List<BaseLocationDTO>>(locations);
+            _ = MerumMapper.ToLocationDtos(locations);
         });
 
         var updateSamples = Measure(sampleCount, () =>
         {
             foreach (var wine in wines)
             {
-                mapper.Map(update, wine);
+                MerumMapper.ApplyUpdate(update, wine);
             }
         });
 
@@ -160,14 +155,6 @@ public sealed class MappingComparisonTests
         Assert.True(wineMedian >= 0);
         Assert.True(locationMedian >= 0);
         Assert.True(updateMedian >= 0);
-    }
-
-    private static IMapper CreateMapper()
-    {
-        var configuration = new MapperConfiguration(
-            options => options.AddProfile<Merum_BE.Data.MappingProfile>(),
-            NullLoggerFactory.Instance);
-        return configuration.CreateMapper();
     }
 
     private static WineEntity CreateWine(int id)

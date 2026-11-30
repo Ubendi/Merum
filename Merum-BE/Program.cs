@@ -41,10 +41,6 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddControllers();
 
-builder.Services.AddAutoMapper(cfg =>   
-{
-    cfg.AddProfile<MappingProfile>();
-});
 builder.Services.AddScoped<UnitOfWork> ();
 builder.Services.AddScoped<WinesService> ();
 builder.Services.AddScoped<LocationsService>();

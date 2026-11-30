@@ -229,3 +229,24 @@ Baseline results:
 - AutoMapper 16.2.0 still reports NU1903 package vulnerability warnings.
 
 Next agent: implement manual mapping on this branch only, preserving the comparison tests. Do not remove or rewrite the baseline tests. After implementation, re-run the exact command and append before/after medians to `MAPPING_COMPARISON_REPORT.md`.
+
+## Manual Mapping Implementation Status
+
+Implemented on `manual-mapping-experiment`:
+
+- Added explicit `Merum_BE.Data.Mapping.MerumMapper` for wine, location, grape-variety, and e-bike-tour DTOs.
+- Replaced repository IMapper usage and UnitOfWork mapper dependency.
+- Removed AutoMapper service registration and package reference.
+- Retired duplicate mapping profile files.
+- Updated functional and performance comparison tests.
+
+Post-change verification:
+
+- Mapping comparison: 4/4 passed.
+- Full backend suite: 8/8 passed.
+- Wine mapping median: 15.245 ms, down 7.97% from baseline.
+- Location-list median: 2.776 ms, up 74.48% from baseline but only 1.185 ms in absolute difference.
+- In-place update median: 3.953 ms, down 53.55% from baseline.
+- No NU1903 AutoMapper advisories remain.
+
+See `MAPPING_COMPARISON_REPORT.md` for detailed before/after samples and interpretation.

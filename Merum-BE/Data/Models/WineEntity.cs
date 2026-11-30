@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using Merum_BE.Data.Context;
+﻿using Merum_BE.Data.Context;
+using Merum_BE.Data.Mapping;
 using Merum_BE.DTO;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
@@ -46,10 +46,9 @@ namespace Merum_BE.Data.Models
         Task<WineDTO> UpdateWineAsync(UpdateWineDTO updateWineDTO);
     }
 
-    public class WineRepository(MerumDbContext dbContext, IMapper mapper) : IWineRepository
+    public class WineRepository(MerumDbContext dbContext) : IWineRepository
     {
         private readonly MerumDbContext _dbContext = dbContext;
-        private readonly IMapper _mapper = mapper;
 
         public List<WineDTO> GetAllWines()
         {
@@ -57,7 +56,7 @@ namespace Merum_BE.Data.Models
                 .Include(w => w.LocationEntity)
                 .Include(w => w.GrapeVarietyEntity)
                 .ToList();
-            return _mapper.Map<List<WineEntity>, List<WineDTO>>(wineEntities);
+            return MerumMapper.ToWineDtos(wineEntities);
         }
 
         public WineDTO GetWineById(int id)
@@ -68,7 +67,7 @@ namespace Merum_BE.Data.Models
                 .FirstOrDefault(w => w.Id == id);
             return wineEntity == null
                 ? throw new KeyNotFoundException($"Wine with ID {id} not found.")
-                : _mapper.Map<WineEntity, WineDTO>(wineEntity);
+                : MerumMapper.ToDto(wineEntity);
         }
 
         public async Task<WineDTO?> GetWineByIdAsync(int id)
@@ -76,19 +75,15 @@ namespace Merum_BE.Data.Models
             var wineEntity = await _dbContext.Set<WineEntity>()
                 .Include(w => w.LocationEntity)
                 .FirstOrDefaultAsync(w => w.Id == id);
-            if (wineEntity == null)
-            {
-                return null;
-            }
-            return _mapper.Map<WineEntity, WineDTO>(wineEntity);
+            return wineEntity == null ? null : MerumMapper.ToDto(wineEntity);
         }
 
         public async Task<WineDTO> AddWineAsync(AddWineDTO addWineDTO)
         {
-            WineEntity wineEntity = _mapper.Map<AddWineDTO, WineEntity>(addWineDTO);
+            WineEntity wineEntity = MerumMapper.ToEntity(addWineDTO);
             await _dbContext.AddAsync(wineEntity);
             await _dbContext.SaveChangesAsync();
-            return _mapper.Map<WineEntity, WineDTO>(wineEntity);
+            return MerumMapper.ToDto(wineEntity);
         }
 
         public async Task<bool> DeleteWineByIdAsync(WineDTO wineDTO)
@@ -109,6 +104,7 @@ namespace Merum_BE.Data.Models
         {
             var wineEntity = await _dbContext.Set<WineEntity>()
                 .Include(w => w.LocationEntity)
+                .Include(w => w.GrapeVarietyEntity)
                 .FirstOrDefaultAsync(w => w.Id == updateWineDTO.Id);
 
             if (wineEntity == null)
@@ -116,10 +112,9 @@ namespace Merum_BE.Data.Models
                 throw new KeyNotFoundException($"Wine with ID {updateWineDTO.Id} not found.");
             }
 
-            _mapper.Map(updateWineDTO, wineEntity);
-            _dbContext.Set<WineEntity>().Update(wineEntity);
+            MerumMapper.ApplyUpdate(updateWineDTO, wineEntity);
             await _dbContext.SaveChangesAsync();
-            return _mapper.Map<WineEntity, WineDTO>(wineEntity);
+            return MerumMapper.ToDto(wineEntity);
         }
 
         public bool IsWinePictureInUse(string picturePath)
@@ -140,7 +135,7 @@ namespace Merum_BE.Data.Models
 
             wineEntity.ArchivedFlag = true;
             await _dbContext.SaveChangesAsync();
-            return _mapper.Map<WineEntity,WineDTO>(wineEntity);
+            return MerumMapper.ToDto(wineEntity);
         }
 
         public async Task<WineDTO> UnarchiveWineAsync(int id)
@@ -148,15 +143,14 @@ namespace Merum_BE.Data.Models
             var wineEntity = await _dbContext.Set<WineEntity>()
                 .FirstOrDefaultAsync(w => w.Id == id);
 
-            if ( wineEntity == null)
+            if (wineEntity == null)
             {
                 throw new KeyNotFoundException($"Wine with ID {id} not found.");
             }
 
             wineEntity.ArchivedFlag = false;
             await _dbContext.SaveChangesAsync();
-            return _mapper.Map<WineEntity,WineDTO>(wineEntity);
+            return MerumMapper.ToDto(wineEntity);
         }
-
     }
 }

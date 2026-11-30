@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Merum_BE.Data.Context;
+﻿using Merum_BE.Data.Context;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 

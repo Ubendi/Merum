@@ -1,8 +1,6 @@
-﻿using AutoMapper;
-using Merum_BE.Data.Context;
+﻿using Merum_BE.Data.Context;
+using Merum_BE.Data.Mapping;
 using Merum_BE.DTO;
-using Microsoft.Build.ObjectModelRemoting;
-using Microsoft.Identity.Client;
 using System.ComponentModel.DataAnnotations;
 
 namespace Merum_BE.Data.Models
@@ -31,27 +29,25 @@ namespace Merum_BE.Data.Models
     public interface ILocationRepository
     {
         List<BaseLocationDTO> GetAllLocations();
-
         BaseLocationDTO GetLocationById(int id);
     }
 
-    public class LocationRepository(MerumDbContext dbContext, IMapper mapper) : ILocationRepository
+    public class LocationRepository(MerumDbContext dbContext) : ILocationRepository
     {
         private readonly MerumDbContext _dbContext = dbContext;
-        private readonly IMapper _mapper = mapper;
+
         public List<BaseLocationDTO> GetAllLocations()
         {
             var locationEntities = _dbContext.Set<LocationEntity>().ToList();
-            return _mapper.Map<List<LocationEntity>, List<BaseLocationDTO>>(locationEntities);
+            return MerumMapper.ToLocationDtos(locationEntities);
         }
 
         public BaseLocationDTO GetLocationById(int id)
         {
-            var location = _dbContext.Set<LocationEntity>()
-                .FirstOrDefault(l => l.Id == id);
-            return location == null 
+            var location = _dbContext.Set<LocationEntity>().FirstOrDefault(l => l.Id == id);
+            return location == null
                 ? throw new KeyNotFoundException($"Location with ID {id} not found.")
-                : _mapper.Map<LocationEntity,BaseLocationDTO>(location);
+                : MerumMapper.ToDto(location);
         }
     }
 }
