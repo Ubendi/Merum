@@ -1,21 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { LocationDTO, LocationsService } from '../../../services/locations.service';
-import { CommonModule } from '@angular/common';
+
 import { LocationCardComponent } from '../location-card/location-card.component';
 import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-location-list',
-  imports: [CommonModule, LocationCardComponent, RouterModule],
+  imports: [LocationCardComponent, RouterModule],
   templateUrl: './location-list.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './location-list.component.scss'
 })
 export class LocationListComponent implements OnInit {
+  private locationsService = inject(LocationsService);
   locations: LocationDTO[] = [];
-
-  constructor(
-    private locationsService: LocationsService
-  ){}
 
   ngOnInit(): void {
     this.loadLocations();
