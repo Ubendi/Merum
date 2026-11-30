@@ -1,20 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { EbikeTourDTO, EbikeToursService } from '../../../services/ebike-tours.service';
 import { EbikeTourCardComponent } from '../ebike-card/ebike-card.component';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-ebike-home',
-  imports: [CommonModule,EbikeTourCardComponent],
+  imports: [EbikeTourCardComponent],
   templateUrl: './ebike-home.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './ebike-home.component.scss'
 })
 export class EbikeHomeComponent implements OnInit {
+  private ebikeToursService = inject(EbikeToursService);
   ebikeTours: EbikeTourDTO[] = [];
-
-  constructor(
-    private ebikeToursService: EbikeToursService
-  ) {}
 
   ngOnInit(): void {
     this.loadEbikeTours();

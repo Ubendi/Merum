@@ -1,12 +1,13 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-nav-bar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './nav-bar-component.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './nav-bar-component.component.scss'
 })
 export class NavBarComponent {
