@@ -9,6 +9,12 @@ services:
             - mssql_data:/var/opt/mssql
         ports:
             - "1433:1433"
+        healthcheck:
+            test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$SA_PASSWORD -C -Q 'SELECT 1' || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 20
+            start_period: 30s
 
     backend:
         build: ./Merum-BE
@@ -20,10 +26,11 @@ services:
         volumes:
             - pics_data:/app/Pics
         depends_on:
-            - db
+            db:
+                condition: service_healthy
 
     frontend:
-        build: ./merum-fe
+        build: ./Merum-FE
         ports:
             - "4200:80"
         depends_on:

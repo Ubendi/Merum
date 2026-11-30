@@ -1,7 +1,7 @@
-FROM node:20 AS build
+FROM node:24 AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 COPY . .
 RUN npx ng build merum-fe --configuration production --output-path=dist/merum-fe
 
